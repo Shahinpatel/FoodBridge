@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodBridge | Zero Hunger 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .hero-gradient { background: linear-gradient(135deg, #059669 0%, #064e3b 100%); }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); }
+        #aiSidePanel { transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        #aiSidePanel.open { transform: translateX(0); }
+        input[type="radio"]:checked + div { border-color: #10b981; background-color: #ecfdf5; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+    <div id="loginOverlay" class="fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="bg-white p-10 rounded-[3rem] max-w-lg w-full shadow-2xl">
+            <h2 class="text-4xl font-extrabold text-center mb-2 text-emerald-600">FoodBridge</h2>
+            <p id="authSubtitle" class="text-center text-slate-400 mb-8 font-medium">Empowering communities to end hunger.</p>
+            <div class="space-y-4">
+                <input type="text" id="loginUser" placeholder="Full Name / Organization" class="w-full p-5 bg-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-lg border-transparent border-2 transition-all">
+                <input type="tel" id="loginMobile" placeholder="Mobile Number" class="w-full p-5 bg-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-lg border-transparent border-2 transition-all">
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="role" value="Donor" checked class="hidden">
+                        <div class="text-center p-4 rounded-2xl border-2 border-slate-100 font-bold text-sm transition-all">🥗 Donor</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="role" value="Volunteer" class="hidden">
+                        <div class="text-center p-4 rounded-2xl border-2 border-slate-100 font-bold text-sm transition-all">🚚 Volun.</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="role" value="NGO" class="hidden">
+                        <div class="text-center p-4 rounded-2xl border-2 border-slate-100 font-bold text-sm transition-all">🏛️ NGO</div>
+                    </label>
+                </div>
+
+                <button id="authBtn" onclick="handleAuth()" class="w-full bg-emerald-600 text-white font-black py-5 rounded-2xl hover:bg-emerald-700 transition-all text-xl shadow-xl uppercase mt-4">Get Started</button>
+                <p class="text-center text-sm font-bold text-slate-500 mt-4 cursor-pointer hover:text-emerald-600" onclick="toggleAuthMode()" id="toggleText">Already have an account? Log In</p>
+            </div>
+        </div>
+    </div>
+
+    <nav id="mainNav" class="glass border-b border-slate-200 sticky top-0 z-50 hidden">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            
+
+
+        <div class="flex items-center gap-3 group cursor-pointer" onclick="showTab('home')">
+    <div class="relative transform transition-all duration-500 group-hover:scale-110 group-hover:rotate-6">
+        <div class="absolute inset-0 bg-emerald-400 blur-md opacity-30 animate-pulse"></div>
+        
+        <div class="relative bg-emerald-600 text-white p-2 rounded-xl shadow-lg transition-all duration-300 group-hover:bg-emerald-500 group-hover:shadow-emerald-200">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+        </div>
+    </div>
+    
+    <div class="flex flex-col">
+        <span class="text-xl font-black tracking-tighter leading-none transition-colors duration-300 group-hover:text-emerald-700">
+            Food<span class="text-emerald-600">Bridge</span>
+        </span>
+        <span class="text-[8px] uppercase tracking-[0.2em] font-bold text-slate-400 mt-1 transition-all duration-300 group-hover:text-emerald-500 group-hover:tracking-[0.3em]">
+            Humanity First
+        </span>
+    </div>
+</div>
+
+
+
+
+            <div class="flex gap-8 font-bold text-sm uppercase tracking-widest items-center">
+                <button onclick="showTab('home')" class="hover:text-emerald-600 transition-colors">Home</button>
+                <button onclick="showTab('about')" class="hover:text-emerald-600 transition-colors">About Us</button>
+                <button onclick="showTab('feed')" class="hover:text-emerald-600 transition-colors">Feed</button>
+                <button id="donorBtn" onclick="showTab('action')" class="hidden bg-emerald-600 text-white px-6 py-2 rounded-full hover:bg-emerald-700 transition-all">Donate</button>
+                <button onclick="toggleAI()" class="text-emerald-600 flex items-center gap-1">✨ AI</button>
+                <button onclick="showTab('messages')" class="nav-link">Messages</button>
+                <button onclick="showTab('profile')" class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-bold">👤</button>
+            </div>
+        </div>
+    </nav>
+
+
+    <div id="about" class="tab-content container mx-auto px-6 py-16">
+    <div class="max-w-5xl mx-auto">
+        
+        <div class="text-center mb-20">
+            <span class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest">Our Vision</span>
+            <h2 class="text-6xl font-black mt-6 mb-6">Ending Hunger, <br><span class="text-emerald-600">One Meal at a Time.</span></h2>
+            <p class="text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed">
+                FoodBridge is a community-driven ecosystem designed to ensure that surplus food reaches those who need it most, powered by technology and human kindness.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-16 items-center mb-24">
+            <div class="relative">
+                <div class="absolute -top-4 -left-4 w-24 h-24 bg-orange-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+                <div class="absolute -bottom-8 -right-4 w-32 h-32 bg-emerald-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+                <img src="https://media.istockphoto.com/id/1430371766/photo/female-volunteers-giving-free-food-to-elderly-person-at-food-bank.jpg?s=612x612&w=0&k=20&c=UUnf6U_FUMG1Azg0vfKW7pKbzXQTch_f9AQbjCz9dI8=" 
+                     class="relative rounded-[4rem] shadow-2xl transform hover:scale-[1.02] transition-transform duration-500" 
+                     alt="Global Community">
+            </div>
+            <div class="space-y-8">
+                <h3 class="text-3xl font-black text-slate-800">Why FoodBridge?</h3>
+                <p class="text-slate-600 leading-relaxed italic border-l-4 border-emerald-500 pl-6">
+                    "We realized that the problem isn't a lack of food; it's a lack of connection. FoodBridge is the digital bridge between excess and essential need."
+                </p>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-emerald-600 p-2 rounded-lg text-white font-bold">✓</div>
+                        <p class="text-slate-700 font-medium">Real-time tracking of food freshness and location.</p>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="bg-emerald-600 p-2 rounded-lg text-white font-bold">✓</div>
+                        <p class="text-slate-700 font-medium">Verified NGO and Volunteer network for safe distribution.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 mb-24">
+            <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-50 text-center hover:bg-emerald-600 hover:text-white transition-all group">
+                <div class="text-5xl mb-6 group-hover:scale-110 transition-transform">🌱</div>
+                <h4 class="text-xl font-black mb-3">Sustainability</h4>
+                <p class="text-sm opacity-80 leading-relaxed">Reducing landfill waste by redirecting organic surplus back to the community.</p>
+            </div>
+            <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-50 text-center hover:bg-emerald-600 hover:text-white transition-all group">
+                <div class="text-5xl mb-6 group-hover:scale-110 transition-transform">🤝</div>
+                <h4 class="text-xl font-black mb-3">Transparency</h4>
+                <p class="text-sm opacity-80 leading-relaxed">Every meal donated is tracked, ensuring donors see the impact of their kindness.</p>
+            </div>
+            <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-50 text-center hover:bg-emerald-600 hover:text-white transition-all group">
+                <div class="text-5xl mb-6 group-hover:scale-110 transition-transform">⚡</div>
+                <h4 class="text-xl font-black mb-3">Efficiency</h4>
+                <p class="text-sm opacity-80 leading-relaxed">Our AI assistant helps volunteers find the quickest routes for food pickup.</p>
+            </div>
+        </div>
+
+        <div class="bg-slate-900 rounded-[4rem] p-12 lg:p-20 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-20 opacity-10">
+                <h1 class="text-[15rem] font-black italic">FB</h1>
+            </div>
+            <div class="relative z-10 max-w-2xl">
+                <h3 class="text-4xl font-black mb-6">Have a question? <br><span class="text-emerald-400">Let's build a better world together.</span></h3>
+                <form id="contactForm" class="space-y-4 mt-10" onsubmit="handleContact(event)">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input type="text" id="contactName" placeholder="Name" class="w-full p-4 bg-white/10 rounded-2xl border border-white/20 outline-none focus:border-emerald-400" required>
+                        <input type="email" id="contactEmail" placeholder="Email" class="w-full p-4 bg-white/10 rounded-2xl border border-white/20 outline-none focus:border-emerald-400" required>
+                    </div>
+                    <textarea id="contactMsg" rows="4" placeholder="How can we collaborate?" class="w-full p-4 bg-white/10 rounded-2xl border border-white/20 outline-none focus:border-emerald-400" required></textarea>
+                    <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black px-10 py-4 rounded-2xl transition-all shadow-lg">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <div id="home" class="tab-content">
+        <header class="hero-gradient py-28 px-6 text-white text-center">
+            <p class="text-2xl md:text-3xl text-emerald-100 font-medium italic -mt-6 mb-8 opacity-95 tracking-wide">
+             "In a world where you can be anything, be the Bridge that ends hunger." </p>
+            <h2 class="text-6xl font-black mb-6 leading-tight tracking-tight">Food for People, <br><span class="text-emerald-200 underline italic">Not for Waste.</span></h2>
+            <div class="flex justify-center gap-12 mt-8">
+                <div class="text-center"><p class="text-5xl font-black" id="statMeals">1,240</p><p class="text-xs font-bold text-emerald-200 uppercase tracking-widest mt-2">Meals Saved</p></div>
+                <div class="text-center border-l border-white/20 pl-12"><p class="text-5xl font-black" id="statUsers">482</p><p class="text-xs font-bold text-emerald-200 uppercase tracking-widest mt-2">Active Heroes</p></div>
+            </div>
+        </header>
+
+
+
+
+
+        <section class="container mx-auto mt-[-5rem] px-6">
+            <div class="rounded-[3.5rem] overflow-hidden shadow-2xl border-[12px] border-white bg-white">
+               <img src="https://media.licdn.com/dms/image/v2/D5612AQFPidpCPV7pOg/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1731979987039?e=2147483647&v=beta&t=7qUBVrLWGhSNUv9pkOwTqMNdGGGpfeK4RnmlfHSb83c"
+                     alt="Diverse volunteers preparing and distributing community meals" 
+                     class="w-full h-[550px] object-cover">
+            </div>
+        </section>
+
+
+
+        <section id="messages" class="tab-content hidden p-4">
+    <h2 class="text-2xl font-black mb-6">Your Conversations</h2>
+    <div id="chatsContainer" class="space-y-4">
+        </div>
+</section>
+        
+        
+
+        <section class="container mx-auto py-24 px-6 grid md:grid-cols-3 gap-16 text-center">
+            <div class="group"><div class="text-6xl mb-6 transform group-hover:scale-110 transition-transform">🍱</div><h4 class="text-2xl font-black mb-3">Donors Give</h4><p class="text-slate-500 leading-relaxed">Local businesses and households share surplus food with ease.</p></div>
+            <div class="group"><div class="text-6xl mb-6 transform group-hover:scale-110 transition-transform">⚡</div><h4 class="text-2xl font-black mb-3">Volunteers Move</h4><p class="text-slate-500 leading-relaxed">Dedicated logistics heroes ensure food reaches its destination safely.</p></div>
+            <div class="group"><div class="text-6xl mb-6 transform group-hover:scale-110 transition-transform">🏛️</div><h4 class="text-2xl font-black mb-3">NGOs Serve</h4><p class="text-slate-500 leading-relaxed">Verified partners distribute meals to those in immediate need.</p></div>
+        </section>
+    </div>
+
+    <div id="action" class="tab-content container mx-auto px-6 py-16 max-w-2xl">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl border border-slate-100">
+            <h2 class="text-4xl font-black mb-8">Share your <span class="text-emerald-600">Surplus</span></h2>
+            <form id="donationForm" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="font-bold text-slate-700 ml-2">Food Description</label>
+                    <input type="text" id="foodItem" placeholder="e.g., 15 Fresh Veggie Sandwiches" class="w-full p-5 bg-slate-50 rounded-2xl outline-none text-lg border-2 border-transparent focus:border-emerald-500 transition-all" required>
+                </div>
+                <div class="space-y-2">
+                    <label class="font-bold text-slate-700 ml-2">Pickup Location</label>
+                    <input type="text" id="location" placeholder="Street Address, Area" class="w-full p-5 bg-slate-50 rounded-2xl outline-none text-lg border-2 border-transparent focus:border-emerald-500 transition-all" required>
+                </div>
+                <div class="mb-4">
+    <label class="block text-sm font-bold text-gray-700 mb-2">Quantity (e.g., 5 Packets / 2 KG)</label>
+    <input type="text" id="foodQty" placeholder="How much are you donating?" 
+           class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 outline-none">
+</div>
+                <div class="space-y-2">
+                    <label class="font-bold text-slate-700 ml-2">Hours until Expiry</label>
+                    <input type="number" id="expiryHrs" placeholder="e.g., 4" class="w-full p-5 bg-slate-50 rounded-2xl outline-none text-lg border-2 border-transparent focus:border-emerald-500 transition-all" required>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white font-black py-6 rounded-2xl text-xl shadow-lg hover:bg-emerald-700 transition-all transform hover:-translate-y-1">Publish Donation</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="feed" class="tab-content container mx-auto px-6 py-16">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+            <div>
+                <h2 class="text-5xl font-black mb-2">Available <span class="text-emerald-600">Now</span></h2>
+                <p class="text-slate-500 font-bold">Claim food to help your local community.</p>
+            </div>
+            <div class="flex gap-2">
+                <span class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-xs font-black uppercase">Active Pool</span>
+            </div>
+        </div>
+        <div id="globalFeed" class="grid md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+    </div>
+
+    <div id="profile" class="tab-content container mx-auto px-6 py-16">
+        <div class="bg-white p-16 rounded-[4rem] shadow-2xl flex flex-col items-center text-center max-w-3xl mx-auto border border-slate-100">
+            <div class="w-32 h-32 bg-emerald-100 rounded-full flex items-center justify-center text-5xl mb-8 shadow-inner border-4 border-white">👤</div>
+            <h2 id="pName" class="text-5xl font-black mb-2">User Name</h2>
+            <p id="pRole" class="text-emerald-600 font-black uppercase tracking-[0.2em] text-sm mb-12 italic">Community Member</p>
+            <div class="grid grid-cols-2 gap-12 w-full bg-slate-50 p-10 rounded-[3rem] mb-12">
+                <div><p class="text-5xl font-black text-slate-800" id="pPoints">0</p><p class="text-[11px] font-black text-slate-400 uppercase mt-2">Impact Points</p></div>
+                <div class="border-l border-slate-200"><p class="text-5xl font-black text-emerald-600" id="pCount">0</p><p class="text-[11px] font-black text-slate-400 uppercase mt-2">Successful Tasks</p></div>
+            </div>
+            <button onclick="handleLogout()" class="text-rose-500 font-black px-12 py-4 rounded-full border-2 border-rose-100 hover:bg-rose-500 hover:text-white transition-all uppercase text-xs tracking-widest">Sign Out</button>
+        </div>
+    </div>
+
+   <div id="aiSidePanel" class="fixed top-0 right-0 w-80 md:w-96 h-full bg-white shadow-2xl z-[150] flex flex-col border-l border-slate-200">
+    <div class="bg-emerald-800 p-6 text-white flex justify-between items-center">
+        <div>
+            <h3 class="font-black text-xl">FoodBridge Support</h3>
+            <p class="text-[10px] opacity-80 uppercase tracking-widest">Always Online</p>
+        </div>
+        <button onclick="toggleAI()" class="hover:bg-emerald-700 p-2 rounded-full transition-all text-2xl">&times;</button>
+    </div>
+
+    <div id="aiMsg" class="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50">
+        <div class="flex justify-start">
+            <div class="bg-white border p-4 rounded-2xl rounded-tl-none shadow-sm text-sm">
+                Hi! I'm your assistant. How can I help you today? Please choose an option:
+            </div>
+        </div>
+        <div id="aiOptions" class="flex flex-col gap-2">
+            </div>
+    </div>
+
+    <div id="aiInputArea" class="p-4 border-t bg-white hidden">
+        <div class="flex gap-2">
+            <input type="text" id="aiIn" class="flex-1 p-3 bg-slate-100 rounded-xl outline-none text-sm" placeholder="Type your problem here...">
+            <button onclick="handleCustomQuery()" class="bg-emerald-600 text-white px-4 rounded-xl font-bold">➔</button>
+        </div>
+        <button onclick="resetAI()" class="text-[10px] text-slate-400 mt-2 uppercase font-bold hover:text-emerald-600">← Back to main menu</button>
+    </div>
+</div>
+
+<div id="aiBackdrop" onclick="toggleAI()" class="fixed inset-0 bg-black/20 z-[140] hidden"></div>
+        </div>
+    </div>
+
+   <script>
+    let user = null;
+    let isLoginMode = false; 
+    let pool = JSON.parse(localStorage.getItem('fl_pool_final')) || [];
+
+    function updateLiveStats() {
+        const db = JSON.parse(localStorage.getItem('fl_users')) || {};
+        const userCount = Object.keys(db).length || 482;
+        document.getElementById('statUsers').innerText = userCount;
+        let totalMeals = 1240;
+        Object.values(db).forEach(u => totalMeals += (u.count || 0));
+        document.getElementById('statMeals').innerText = totalMeals.toLocaleString();
+    }
+
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('authSubtitle').innerText = isLoginMode ? "Welcome back!" : "Join the mission.";
+        document.getElementById('authBtn').innerText = isLoginMode ? "Sign In" : "Get Started";
+        document.getElementById('toggleText').innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Log In";
+        document.getElementById('loginUser').style.display = isLoginMode ? 'none' : 'block';
+    }
+
+    function handleAuth() {
+        const name = document.getElementById('loginUser').value;
+        const mobile = document.getElementById('loginMobile').value;
+        const role = document.querySelector('input[name="role"]:checked').value;
+        if(!mobile) return alert("Enter mobile number");
+        const db = JSON.parse(localStorage.getItem('fl_users')) || {};
+        if (isLoginMode) {
+            if (!db[mobile]) return alert("User not found.");
+            user = db[mobile];
+        } else {
+            if (db[mobile]) return alert("Mobile already exists.");
+            if (!name) return alert("Enter name");
+            db[mobile] = { name, mobile, role, points: 0, count: 0 };
+            user = db[mobile];
+            localStorage.setItem('fl_users', JSON.stringify(db));
+        }
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainNav').classList.remove('hidden');
+        if(user.role === 'Donor') document.getElementById('donorBtn').classList.remove('hidden');
+        showTab('home');
+        updateLiveStats();
+    }
+
+    function handleLogout() {
+        user = null;
+        document.getElementById('mainNav').classList.add('hidden');
+        document.getElementById('loginOverlay').style.display = 'flex';
+        isLoginMode = true; toggleAuthMode();
+    }
+
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(user) {
+            document.getElementById('pName').innerText = user.name;
+            document.getElementById('pRole').innerText = user.role;
+            document.getElementById('pPoints').innerText = user.points;
+            document.getElementById('pCount').innerText = user.count;
+        }
+        if(id === 'home') updateLiveStats();
+        if(id === 'messages') renderMessages();
+        render();
+        window.scrollTo(0, 0);
+    }
+
+    // --- START AI SECTION ---
+const aiData = {
+    start: {
+        text: "Please select a category so I can help you better:",
+        options: [
+            { label: "Donation Issue", next: "donate" },
+            { label: "Claiming Food", next: "claim" },
+            { label: "Technical Problem", next: "custom" },
+            { label: "Something Else", next: "custom" }
+        ]
+    },
+    donate: {
+        text: "Are you having trouble listing food or checking expiry?",
+        options: [
+            { label: "How to list food?", next: "list_help" },
+            { label: "Expiry Guidelines", next: "safety" },
+            { label: "Back", next: "start" }
+        ]
+    },
+    claim: {
+        text: "What's wrong with claiming?",
+        options: [
+            { label: "Can't find food", next: "no_food" },
+            { label: "Donor not responding", next: "custom" },
+            { label: "Back", next: "start" }
+        ]
+    },
+    list_help: {
+        text: "To list food, go to the 'Donate' tab, enter the item name, location, and hours left. It will then appear on the Global Feed.",
+        options: [{ label: "Back to Start", next: "start" }]
+    },
+    safety: {
+        text: "Food must be fresh and in clean containers. Please label the prep time. We do not accept high-risk dairy without cooling.",
+        options: [{ label: "Back to Start", next: "start" }]
+    },
+    no_food: {
+        text: "The feed updates in real-time. If it's empty, check back in 15 minutes or try a different location.",
+        options: [{ label: "Back to Start", next: "start" }]
+    }
+};
+
+function toggleAI() {
+    const panel = document.getElementById('aiSidePanel');
+    const backdrop = document.getElementById('aiBackdrop');
+    if (!panel) return;
+    
+    panel.classList.toggle('open');
+    if (backdrop) backdrop.classList.toggle('hidden');
+    
+    // Reset to start every time it opens
+    if (panel.classList.contains('open')) {
+        resetAI();
+    }
+}
+
+function resetAI() {
+    const box = document.getElementById('aiMsg');
+    box.innerHTML = ''; 
+    document.getElementById('aiInputArea').classList.add('hidden');
+    showOptions('start');
+}
+
+function showOptions(key) {
+    const box = document.getElementById('aiMsg');
+    
+    // 1. Handle "Custom" or "Something Else"
+    if (key === 'custom') {
+        document.getElementById('aiInputArea').classList.remove('hidden');
+        addAiMessage("Please type your specific problem below and I will help you immediately.");
+        return;
+    }
+
+    const data = aiData[key];
+    if (data) {
+        addAiMessage(data.text);
+        
+        // Create a container for the buttons
+        const optContainer = document.createElement('div');
+        optContainer.className = "flex flex-col gap-2 mt-4";
+        
+        data.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "text-left w-full p-4 bg-white border border-emerald-100 hover:bg-emerald-50 text-emerald-700 rounded-2xl text-sm font-bold transition-all shadow-sm";
+            btn.innerText = opt.label;
+            btn.onclick = () => {
+                addUserMessage(opt.label);
+                // Remove buttons after clicking to keep it clean
+                optContainer.remove(); 
+                setTimeout(() => showOptions(opt.next), 500);
+            };
+            optContainer.appendChild(btn);
+        });
+        box.appendChild(optContainer);
+        box.scrollTop = box.scrollHeight;
+    }
+}
+
+function addUserMessage(text) {
+    const box = document.getElementById('aiMsg');
+    box.innerHTML += `<div class="flex justify-end mb-4"><div class="bg-emerald-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm text-sm">${text}</div></div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function addAiMessage(text) {
+    const box = document.getElementById('aiMsg');
+    const msgDiv = document.createElement('div');
+    msgDiv.className = "flex justify-start mb-4";
+    msgDiv.innerHTML = `<div class="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm text-sm"><b>AI:</b> ${text}</div>`;
+    box.appendChild(msgDiv);
+    box.scrollTop = box.scrollHeight;
+}
+
+function handleCustomQuery() {
+    const input = document.getElementById('aiIn');
+    if (!input.value.trim()) return;
+    
+    addUserMessage(input.value);
+    const userVal = input.value;
+    input.value = ""; // Clear input
+    
+    setTimeout(() => {
+        addAiMessage("I've received your query: '" + userVal + "'. Our team will investigate. Do you need help with anything else?");
+        // Show start options again after custom query
+        setTimeout(() => showOptions('start'), 1500);
+    }, 1000);
+}
+// --- END AI SECTION ---
+
+    // 💬 CHAT SYSTEM
+    function startChat(donorName) {
+        const chatMsg = prompt(`Send a direct message to ${donorName}:`, "Hi, I am coming to pick up the food.");
+        if (chatMsg) {
+            alert(`Message sent to ${donorName}! They will receive a notification on their dashboard.`);
+        }
+    }
+
+    document.getElementById('donationForm').onsubmit = (e) => {
+    e.preventDefault();
+    const hrs = document.getElementById('expiryHrs').value;
+    
+    // 1. Get the quantity from your input field
+    const quantityValue = document.getElementById('foodQty').value || "1"; 
+
+    // 2. Add it to the list
+    pool.unshift({ 
+        id: Date.now(),
+        donor: user.name, 
+        item: document.getElementById('foodItem').value, 
+        qty: quantityValue, // <--- We added this
+        loc: document.getElementById('location').value, 
+        exp: Date.now() + (hrs * 3600000) 
+    });
+
+    user.count++; 
+    user.points += 50;
+    saveData();
+    document.getElementById('donationForm').reset();
+    showTab('feed');
+    render(); // This makes sure the new item shows up
+};
+
+    function claimFood(id) {
+    if(user.role === 'Donor') return alert("Donors cannot claim food.");
+
+    // Find the item by its ID
+    const itemIndex = pool.findIndex(item => item.id === id);
+
+    if (itemIndex > -1) {
+        // Get the current number (e.g., 5)
+        let currentQty = parseInt(pool[itemIndex].qty);
+
+        if (currentQty > 1) {
+            // Just reduce the number by 1
+            pool[itemIndex].qty = currentQty - 1;
+            alert("One item claimed! Remaining: " + pool[itemIndex].qty);
+        } else {
+            // It was the last one, so delete the post
+            pool = pool.filter(item => item.id !== id);
+            alert("Success! You claimed the last available portion.");
+        }
+
+        user.count++; 
+        user.points += 100;
+        saveData();
+        render(); // This refreshes the screen to show the new count
+    }
+}
+
+    function saveData() {
+        const db = JSON.parse(localStorage.getItem('fl_users'));
+        db[user.mobile] = user;
+        localStorage.setItem('fl_users', JSON.stringify(db));
+        localStorage.setItem('fl_pool_final', JSON.stringify(pool));
+    }
+
+    function render() {
+    const feed = document.getElementById('globalFeed'); 
+    feed.innerHTML = '';
+    if(pool.length === 0) {
+        feed.innerHTML = `<div class="col-span-full py-20 text-center"><p class="text-slate-400 font-bold">No active donations nearby.</p></div>`;
+        return;
+    }
+    pool.forEach((d) => {
+        const remains = Math.round((d.exp - Date.now())/60000);
+        if(remains <= 0) return;
+        
+        feed.innerHTML += `
+        <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-slate-100 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+            <div class="flex justify-between items-center">
+                <span class="bg-orange-100 text-orange-600 px-4 py-2 rounded-full text-[10px] font-black uppercase">${remains} mins left</span>
+                <span class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-[10px] font-black uppercase">Qty: ${d.qty || 1}</span>
+            </div>
+
+            <h4 class="text-2xl font-black mt-6 leading-tight">${d.item}</h4>
+            <p class="text-slate-500 font-medium mt-2">📍 ${d.loc}</p>
+            
+            <div class="border-t border-slate-100 mt-8 pt-8 flex flex-col gap-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-black text-slate-800">By ${d.donor}</span>
+                    
+                    ${user.role !== 'Donor' ? `
+                        <button onclick="startChat('${d.donor}', '${d.item}')" class="text-emerald-600 text-[10px] font-black uppercase underline">💬 Message Donor</button>
+                    ` : ''}
+                </div>
+                
+                <button onclick="claimFood(${d.id})" class="w-full bg-emerald-600 text-white px-6 py-3 rounded-2xl text-[11px] uppercase font-black shadow-lg">Claim Food</button>
+            </div>
+        </div>`;
+    });
+}
+    updateLiveStats();
+
+
+    function handleContact(event) {
+    event.preventDefault();
+    const name = document.getElementById('contactName').value;
+    alert(`Thank you, ${name}! Your message has been sent to the FoodLink team.`);
+    document.getElementById('contactForm').reset();
+}
+
+
+
+
+// --- 📩 MESSAGING SYSTEM LOGIC ---
+
+// Load existing messages or start with an empty list
+let messages = JSON.parse(localStorage.getItem('fl_messages')) || [];
+
+function startChat(donorName, itemName) {
+    const text = prompt(`Message ${donorName} about "${itemName}":`);
+    
+    if (!text || text.trim() === "") return;
+
+    // Create the message object
+    const newMessage = {
+        from: user.name,
+        to: donorName,
+        item: itemName,
+        content: text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    // Save message
+    messages.push(newMessage);
+    localStorage.setItem('fl_messages', JSON.stringify(messages));
+    
+    alert("Message sent! The donor will see this in their Messages tab.");
+}
+
+function renderMessages() {
+    const container = document.getElementById('chatsContainer');
+    if(!container) return; // Safety check
+
+    container.innerHTML = "";
+
+    // Filter: Show messages where current user is the sender OR the receiver
+    const myMessages = messages.filter(m => m.to === user.name || m.from === user.name);
+
+    if (myMessages.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-10">
+                <p class="text-slate-400 font-medium">No conversations yet.</p>
+            </div>`;
+        return;
+    }
+
+    myMessages.reverse().forEach(m => {
+        const isMe = m.from === user.name;
+        container.innerHTML += `
+            <div class="p-6 rounded-[2rem] ${isMe ? 'bg-emerald-50 border-l-4 border-emerald-500' : 'bg-white shadow-md border border-slate-100'} transition-all mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-[10px] font-black uppercase tracking-widest ${isMe ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${isMe ? 'Sent to ' + m.to : 'Received from ' + m.from}
+                    </span>
+                    <span class="text-[10px] font-bold text-slate-300">${m.time}</span>
+                </div>
+                <h5 class="text-sm font-black text-slate-800 mb-1">Re: ${m.item}</h5>
+                <p class="text-slate-600 text-sm leading-relaxed">${m.content}</p>
+            </div>
+        `;
+    });
+}
+</script>
+<footer class="bg-slate-900 text-white py-6 text-center text-xs font-bold tracking-widest uppercase">
+    <p>© 2026 FoodBridge | Food for people, not for waste</p>
+    <p class="text-emerald-400 mt-2">Verified Authority & Certified Partner</p>
+</footer>
+</body>
+</html>                                                                                                                                                                   
